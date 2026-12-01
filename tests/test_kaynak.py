@@ -132,3 +132,20 @@ def test_kaynaga_yazmaz(tmp_path):
     kaynak.oku(y, GRUP["concrete"], D25)
     assert y.read_bytes() == once
     load_workbook(y)  # bozulmadı
+
+
+def test_kup_numarasi_bos_satir_atlanir(tmp_path):
+    # 2026-12-01 ekran: Test date formülle dolu ama Cube Number boş (o yaşta küp yok) -> listeye girmez, uyarı
+    b = ["RIA No:", "Sample ID", "Location", None, None, None,
+         "7 days Compressive Strength EN12390-3", None, "28 days Compressive Strength EN12390-3", None]
+    alt = [None, None, None, None, None, None, "Test date", "Cube Number", "Test date", "Cube Number"]
+    y = kaynak_yap(tmp_path / "b.xlsx", b, [
+        alt,
+        ["R1", "A-1", "2", "1+000", "Bridge", "Pile", gun(25), "", None, None],
+        ["R2", "A-2", "2", "1+000", "Bridge", "Pile", gun(25), "CS01", None, None],
+    ])
+    o = kaynak.oku(y, GRUP["concrete"], D25)
+    assert [s.sample_id for s in o.satirlar] == ["A-2"]
+    assert o.sayim["7d"] == 1
+    assert _hatalar(o, "warning") == ["Concrete 7d row 6 (A-1): Cube Number is empty, skipped"]
+    assert _hatalar(o, "error") == []

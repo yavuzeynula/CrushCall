@@ -103,11 +103,14 @@ def _tara(wb, grup: Grup, tarih: date, o: Okuma, yol: Path) -> dict[int, list[tu
 
     sid_i, loc = yer["Sample ID"], yer.get("Location")
     o.sayim = {yas: 0 for yas in tarih_sut}
-    bozuk, bekleyen = [], {}
+    bozuk, atlanan, bekleyen = [], [], {}
+    kup = {}   # yaş -> "Cube Number" sütunu (alt başlıkta Test date'in sağında yazıyorsa)
     for n, satir in enumerate(satirlar, BASLIK_SATIRI + 1):
         sid = metin(_al(satir, sid_i)).strip()
         for yas, i in tarih_sut.items():
             v = _al(satir, i)
+            if normal(v) == "Test date" and normal(_al(satir, i + 1)) == "Cube Number":
+                kup[yas] = i + 1
             d, durum = tarih_coz(v)
             if durum == "bos":
                 if v is None and sid:
@@ -120,6 +123,10 @@ def _tara(wb, grup: Grup, tarih: date, o: Okuma, yol: Path) -> dict[int, list[tu
                                  if str(v).startswith("#") else f"{grup.ad} {yas} row {n} ({sid}): date not readable: '{v}'")
                 continue
             if d == tarih:
+                # Test date formülle dolu ama küp numarası boş: o yaşta küp yok, numune değil
+                if yas in kup and not metin(_al(satir, kup[yas])).strip():
+                    atlanan.append(f"{grup.ad} {yas} row {n} ({sid}): Cube Number is empty, skipped")
+                    continue
                 o.sayim[yas] += 1
                 if not sid:
                     hata(f"{yas} row {n}: date matches but Sample ID is empty")
@@ -132,6 +139,7 @@ def _tara(wb, grup: Grup, tarih: date, o: Okuma, yol: Path) -> dict[int, list[tu
                 elif sid and d == onceki[0]:
                     onceki[1].append(sid)
 
+    o.uyarilar += [Uyari("warning", m) for m in atlanan]
     for m in bozuk[:EN_COK_ORNEK]:
         o.uyarilar.append(Uyari("warning", m))
     if len(bozuk) > EN_COK_ORNEK:
