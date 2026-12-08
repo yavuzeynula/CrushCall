@@ -149,3 +149,19 @@ def test_kup_numarasi_bos_satir_atlanir(tmp_path):
     assert o.sayim["7d"] == 1
     assert _hatalar(o, "warning") == ["Concrete 7d row 6 (A-1): Cube Number is empty, skipped"]
     assert _hatalar(o, "error") == []
+
+
+def test_kup_sutunu_kullanilmiyorsa_satir_atlanmaz(tmp_path):
+    # 2026-12-08 DESIGNS (CMD): Cube Number hiç doldurulmuyor, x1 bekleyen testte "#DIV/0!" -> numune sayılır
+    b = ["Sample ID", "Mix No", "Concrete Class", "3 days Compressive Strength EN12390-3", None, None,
+         "7 days Compressive Strength EN12390-3", None, None, "28 days Compressive Strength EN12390-3", None, None]
+    alt = [None, None, None, "Test date", "Cube Number", "x1", "Test date", "Cube Number", "x1",
+           "Test date", "Cube Number", "x1"]
+    y = kaynak_yap(tmp_path / "c.xlsx", b, [
+        alt,
+        ["CMD-1", "M1", "C30/37", gun(25), None, "#DIV/0!", gun(29), None, "#DIV/0!", gun(16, 12), None, "#DIV/0!"],
+        ["CMD-2", "M1", "C30/37", gun(21), None, 44.3, gun(25), None, "#DIV/0!", gun(12, 12), None, "#DIV/0!"],
+    ])
+    o = kaynak.oku(y, GRUP["cmd"], D25)
+    assert [(s.sample_id, s.yas) for s in o.satirlar] == [("CMD-1", "3d"), ("CMD-2", "7d")]
+    assert _hatalar(o, "warning") == []

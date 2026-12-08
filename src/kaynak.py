@@ -123,8 +123,9 @@ def _tara(wb, grup: Grup, tarih: date, o: Okuma, yol: Path) -> dict[int, list[tu
                                  if str(v).startswith("#") else f"{grup.ad} {yas} row {n} ({sid}): date not readable: '{v}'")
                 continue
             if d == tarih:
-                # Test date formülle dolu ama küp numarası boş: o yaşta küp yok, numune değil
-                if yas in kup and not metin(_al(satir, kup[yas])).strip():
+                # Test date formülle dolu ama küp numarası ve x1 (sağındaki) boş: o gün sayfa yok, numune değil.
+                # x1 bekleyen testte "#DIV/0!" gösterir; DESIGNS'ta Cube Number hiç doldurulmuyor (2026-12-08)
+                if yas in kup and not any(metin(_al(satir, kup[yas] + k)).strip() for k in (0, 1)):
                     atlanan.append(f"{grup.ad} {yas} row {n} ({sid}): Cube Number is empty, skipped")
                     continue
                 o.sayim[yas] += 1
