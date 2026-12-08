@@ -66,7 +66,6 @@ def birlestir(satirlar: list[Satir]) -> tuple[list[Numune], list[Uyari]]:
                    chainage=_tekil(x.chainage for x in ss),
                    structure=_tekil(x.structure for x in ss),
                    element=_tekil(x.element for x in ss),
-                   mix_no=_tekil(x.mix_no for x in ss),
                    sinif=_tekil(x.sinif for x in ss))
         n.shotcrete = any(k in x.element.lower() for x in ss for k in ("shotcrete", "slope"))
         n.no_ria = GRUP[grup].ria_var and not n.ria

@@ -12,7 +12,6 @@ class Satir:
     test_tarihi: date
     kaynak_satir: int    # Excel satır numarası
     ria: str = ""
-    mix_no: str = ""
     sinif: str = ""
     dokum: date | None = None
     section: str = ""
@@ -33,7 +32,6 @@ class Numune:
     chainage: str = ""
     structure: str = ""
     element: str = ""
-    mix_no: str = ""
     sinif: str = ""
     shotcrete: bool = False
     no_ria: bool = False

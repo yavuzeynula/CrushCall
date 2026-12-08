@@ -28,6 +28,12 @@ def _test_adi(n: Numune) -> str:
     return ("Grout \n" if n.grup.startswith("grout") else "") + f"Compressive Strength ({n.yas}) "
 
 
+def _sinif(s: str) -> str:
+    """DESIGNS logunda sınıf "3545" diye yazılı; davette "C35/45"."""
+    s = s.strip()
+    return f"C{s[:2]}/{s[2:]}" if len(s) == 4 and s.isdigit() else s
+
+
 def satirlar(numuneler: list[Numune], tarih: date) -> list[list]:
     secilen = [n for n in numuneler if n.grup in _GRUP and not n.no_ria]
     secilen.sort(key=lambda n: (_GRUP[n.grup], _YAS.get(n.yas, 9)))   # kararlı: kaynak sırası korunur
@@ -36,7 +42,7 @@ def satirlar(numuneler: list[Numune], tarih: date) -> list[list]:
     for i, n in enumerate(secilen, 1):
         if n.grup == "cmd":
             out.append([i, LAB, _test_adi(n), gun, "-", "-", "1", "11+500\nQC Lab", "-",
-                        f"Concrete Mix design  #{n.mix_no} {n.sinif}", CMD_SAAT])
+                        f"Concrete Mix design  #{n.sample_id} {_sinif(n.sinif)}", CMD_SAAT])
         else:
             out.append([i, LAB, _test_adi(n), gun, n.ria, YONTEM, n.section, n.chainage, n.structure, n.element, SAAT])
     return out

@@ -59,10 +59,16 @@ def test_no_ria_ve_tcon_girmez():
 
 
 def test_cmd_satiri():
-    n = Numune("cmd", "28d", "CMD-0123", [None], mix_no="CMD-8011", sinif="C35/45")
+    # 2026-12-08 DESIGNS: Mix No "-", sınıf "3545" -> numara Sample ID'den, sınıf C35/45 (örnek davetteki gibi)
+    n = Numune("cmd", "28d", "CMD-8011", [None], sinif="3545")
     assert cikti_davet.satirlar([n], D25) == [[1, "BEJV LAB", "Compressive Strength (28d) ", "25.11.2026", "-", "-",
                                                "1", "11+500\nQC Lab", "-", "Concrete Mix design  #CMD-8011 C35/45",
                                                "11:00"]]
+
+
+def test_cmd_sinif_dort_rakam_degilse_oldugu_gibi():
+    n = Numune("cmd", "7d", "CMD-1", [None], sinif="C35/45")
+    assert cikti_davet.satirlar([n], D25)[0][9] == "Concrete Mix design  #CMD-1 C35/45"
 
 
 def test_sira_beton_cmd_grout():

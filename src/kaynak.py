@@ -151,7 +151,6 @@ def _tara(wb, grup: Grup, tarih: date, o: Okuma, yol: Path) -> dict[int, list[tu
 def _satir(grup, yas, sid, tarih, n, satir, yer, loc) -> Satir:
     s = Satir(grup=grup.kod, yas=yas, sample_id=sid, test_tarihi=tarih, kaynak_satir=n,
               ria=metin(_al(satir, yer.get("RIA No:"))),
-              mix_no=metin(_al(satir, yer.get("Mix No"))),
               sinif=metin(_al(satir, yer.get("Concrete Class"))),
               dokum=tarih_coz(_al(satir, yer.get("Pouring Date")))[0])
     if grup.yer_var and loc is not None:
